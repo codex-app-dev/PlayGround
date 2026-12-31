@@ -1142,7 +1142,7 @@ jobs:
           gh release create "$tag" "${release_assets[@]}" \
             --target "$TARGET_SHA" \
             --title "OpenCode logs for run #${GITHUB_RUN_NUMBER}" \
-            --notes "Generated OpenCode response and execution logs for workflow run [#${GITHUB_RUN_NUMBER}](https://github.com/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID})." \
+            --notes "Generated OpenCode response and execution logs for workflow run [#${GITHUB_RUN_NUMBER}](${OMGITHUB_RUN_URL:-https://github.com/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}})." \
             --latest=false
         env:
           GH_TOKEN: ${{ github.token }}
@@ -1196,7 +1196,7 @@ jobs:
           script: |
             require(`${process.env.RUNTIME_DIR}/.github/scripts/github-rate-observer.cjs`).attach(github, process.env.OPENCODE_WEB_DIR);
             const number = Number(process.env.TRIGGER_ISSUE_NUMBER);
-            const runUrl = `https://github.com/${process.env.TARGET_REPOSITORY}/actions/runs/${context.runId}`;
+            const runUrl = process.env.OMGITHUB_RUN_URL || `https://github.com/${process.env.TARGET_REPOSITORY}/actions/runs/${context.runId}`;
             const warn = (error) => core.warning(error.message);
             await github.rest.issues.createComment({
               owner: process.env.TARGET_OWNER,
